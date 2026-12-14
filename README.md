@@ -1,13 +1,12 @@
 # Piper Real Robot Model Workflows
 
 这个仓库集中保存松灵 Piper 双臂机器人运行不同模型 checkpoint 的真机部署流程。
-每个模型拥有独立目录，目录内分别维护自己的 server、client、测试和模型说明；
-公共 ROS/网络资料继续放在根目录的 `docs/` 和 `reference/`。
+各套部署流程都在 `models/` 下，分别维护服务端、客户端、测试和说明。
+公共 ROS 和网络资料放在根目录的 `docs/` 和 `reference/`。
 
-> **当前控制方式：joint control。** 本仓库的 OpenPI pi0.5、WAM / UVA-DiT 与
-> FastWAM 流程都读取 Piper 的左右臂 joint observation，并在真机执行时发布 joint
-> target；不使用 EEF / Cartesian 控制接口。启动 Piper 时必须使用 `mode:=1`，不要把
-> 本仓库的 client 接到 `mode:=0` 或 EEF 控制链路。
+> **当前使用关节控制（joint control）。** OpenPI pi0.5、WAM / UVA-DiT、FastWAM 和 LAW
+> 均读取 Piper 双臂关节状态，并在真机执行时发布关节目标。启动 Piper 时使用 `mode:=1`，
+> 不要把这些客户端接到 `mode:=0` 或 EEF / Cartesian 控制链路。
 
 ## 模型与目录
 
@@ -21,14 +20,22 @@
 │   │   ├── server/               OpenPI checkpoint server
 │   │   └── client/               Piper ROS client、协议、录像和测试
 │   ├── uva_dit/
-│       ├── README.md             WAM/UVA-DiT 完整部署说明
-│       ├── server/               Puzzle checkpoint server、启动器和测试
-│       ├── client/               Piper ROS client、录制/replay 和测试
-│       └── requirements-piper.txt
-│   └── fastwam/
-│       ├── README.md             FastWAM Puzzle/crimp 完整部署说明
-│       ├── server/               protected/raw server、配置和测试
-│       └── client/               Piper ROS client、复位、录像和测试
+│   │   ├── README.md             WAM/UVA-DiT 完整部署说明
+│   │   ├── server/               Puzzle checkpoint server、启动器和测试
+│   │   ├── client/               Piper ROS client、录制/replay 和测试
+│   │   └── requirements-piper.txt
+│   ├── fastwam/
+│   │   ├── README.md             FastWAM Puzzle/crimp 完整部署说明
+│   │   ├── server/               protected/raw server、配置和测试
+│   │   └── client/               Piper ROS client、复位、录像和测试
+│   └── LAW/
+│       ├── README.md             LAW 模型与任务部署索引
+│       ├── scripts/              推理服务、机器人客户端、动作后处理与回放
+│       ├── configs/              拼图、多米诺骨牌等任务配置
+│       ├── models/               LingBot-VA 与 FastWAM 独立实现
+│       ├── vendor/               速度自适应、时序平滑与视觉语言模型组件
+│       ├── docs/                 CogWAM 部署与轨迹回放说明
+│       └── tests/                客户端、服务端与协议测试
 └── reference/                    公共底层 WebSocket、ROS/CAN 参考代码
 ```
 
@@ -37,6 +44,7 @@
 | OpenPI pi0.5 | `models/openpi_pi05/server/` | `models/openpi_pi05/client/` | [`models/openpi_pi05/README.md`](models/openpi_pi05/README.md) |
 | WAM / UVA-DiT | `models/uva_dit/server/` | `models/uva_dit/client/` | [`models/uva_dit/README.md`](models/uva_dit/README.md) |
 | FastWAM Puzzle/crimp | `models/fastwam/server/` | `models/fastwam/client/` | [`models/fastwam/README.md`](models/fastwam/README.md) |
+| [LAW](models/LAW/) | [推理启动脚本](models/LAW/scripts/) | [Piper 客户端](models/LAW/scripts/websocket_policy_client.py) | [`models/LAW/README.md`](models/LAW/README.md) |
 
 模型权重、训练代码、HDF5 轨迹和视频不进入 Git。不要混用不同模型目录中的
 server 与 client。
@@ -51,7 +59,7 @@ server 与 client。
             |
             v
 本地电脑 SSH tunnel
-  <local-bind> -> server 127.0.0.1:7081
+  <local-bind> -> server 127.0.0.1:<model-port>
             |
             v
 开发服务器 model server
@@ -60,7 +68,7 @@ server 与 client。
 pi0.5 当前使用 SSH `3763` 和 `10.13.10.63:18001`；UVA-DiT 当前使用 SSH
 `7156` 和 `10.13.0.133:17081`；FastWAM 当前使用 SSH `7156` 和
 `10.13.0.96:18001`。网络变化时需同时替换 tunnel bind 地址和机器人命令中的
-WebSocket URI。
+WebSocket URI。LAW 的端口按任务配置，转发前先对照服务端 YAML 的 `port` 和对应客户端的 `--uri`。
 
 启动任一模型前，先按照
 [`docs/agilex_robot_ros_startup.md`](docs/agilex_robot_ros_startup.md) 初始化 Piper，
@@ -106,8 +114,8 @@ ssh agilex@<robot-ip>
 
 ### 部署模型 client 到机器人
 
-在开发仓库根目录执行下表对应的 `scp`。仅同步运行所需 client 文件；`test_*.py` 不必
-部署。先在机器人创建目标目录和录像目录：
+在仓库根目录按下表同步客户端文件，保留各模型的相对路径。下面的命令创建公共录像目录。
+LAW 启动脚本使用自己的录像目录，详见 [LAW 部署说明](models/LAW/README.md)。
 
 ```bash
 ssh agilex@<robot-ip> \
@@ -119,6 +127,7 @@ ssh agilex@<robot-ip> \
 | OpenPI pi0.5 | `models/openpi_pi05/client/camera_video_recorder.py`、`websocket_policy_client.py`、`ws_policy_protocol.py` | `/home/agilex/piper-openpi-real-robot/models/openpi_pi05/client/` | 创建该模型目录；不要混入 FastWAM client。 |
 | WAM / UVA-DiT | `camera_video_recorder.py`、`piper_start_pose.py`、`piper_state_history.py`、`trajectory_hdf5_recorder.py`、`websocket_policy_client.py`、`ws_policy_protocol.py` | `/home/agilex/piper-openpi-real-robot/scripts/` | 这是为兼容已有机器人环境保留的路径；另需现场已有 `/home/agilex/piper-openpi-real-robot/configs/piper_uva_dit_puzzle_b_left_observation_pose.json`。 |
 | FastWAM | `camera_video_recorder.py`、`piper_start_pose.py`、`websocket_policy_client.py`、`ws_policy_protocol.py`、`piper_fastwam_puzzle_start_pose.json` | `/home/agilex/piper-openpi-real-robot/models/fastwam/client/` | `piper_fastwam_puzzle_start_pose.json` 是“先复位再执行”时需要的起始位配置。 |
+| LAW | [`models/LAW/`](models/LAW/) 下的 `scripts/`、`configs/`、`models/`、`vendor/` | `/home/agilex/piper-openpi-real-robot/models/LAW/` | 保持目录结构，按 [LAW 部署索引](models/LAW/README.md) 配对客户端与服务端。 |
 
 FastWAM 示例：
 
@@ -135,11 +144,11 @@ scp \
   agilex@<robot-ip>:/home/agilex/piper-openpi-real-robot/models/fastwam/client/
 ```
 
-三个模型各自的 server 部署、client 完整同步命令、checkpoint、录像和真机执行参数，
-仍以各自的模型 README 为准：
-[`OpenPI pi0.5`](models/openpi_pi05/README.md)、
-[`WAM / UVA-DiT`](models/uva_dit/README.md)、
-[`FastWAM`](models/fastwam/README.md)。
+各套流程的部署步骤、权重和录像参数见
+[OpenPI pi0.5](models/openpi_pi05/README.md)、
+[WAM / UVA-DiT](models/uva_dit/README.md)、
+[FastWAM](models/fastwam/README.md) 和
+[LAW](models/LAW/README.md)。
 
 ## OpenPI pi0.5 三终端启动
 
@@ -345,6 +354,20 @@ source /home/agilex/cobot_magic/Piper_ros_private-ros-noetic/devel/setup.bash
   --camera-topic right_wrist=/camera_r/color/image_raw/compressed
 '
 ```
+
+## LAW 部署与动作优化
+
+从仓库根目录执行 `cd models/LAW`，在 [LAW 部署索引](models/LAW/README.md) 中按模型和任务
+选择同一行的服务端、客户端和配置。原 `LAW_real` 分支的代码已合入 `main`，无需切换分支。
+
+- **π0.5 和 FastWAM** 支持拼图与多米诺骨牌任务，共用[动作后处理模块](models/LAW/scripts/motion_postprocessor.py)，可进行速度自适应和时序平滑。
+- **[CogWAM](models/LAW/docs/cogwam_deployment.md)** 在拼图任务中用视觉语言模型规划子任务、判断进度并更新后续动作。
+- **[LingBot-VA](models/LAW/models/lingbotva/README.md)** 使用独立的服务端和机器人客户端，部署说明包含模型加载检查与单步通信测试。
+
+LAW 中的 π0.5 和 FastWAM 使用各自的任务配置和执行步数，请勿与同级的
+`models/openpi_pi05/`、`models/fastwam/` 混用。**`models/LAW/scripts/run_*_client.sh` 会下发真机动作。**
+首次联调先用不执行动作的客户端验证通信，核对现场条件后再运行真机脚本。五个启动脚本的录像默认保存在
+`models/LAW/recordings/`。
 
 ## pi0.5 切换到真机执行
 

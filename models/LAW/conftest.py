@@ -6,7 +6,7 @@ LAW_ROOT = Path(__file__).resolve().parent
 
 
 def pytest_ignore_collect(collection_path, config):
-    # Several tests and imported modules have the same names as those in ../models.
+    # Several tests and imported modules have the same names as those in sibling model directories.
     # Collect the LAW suites only when the caller targets this subtree directly.
     if collection_path.parent == LAW_ROOT and collection_path.name in {"models", "tests"}:
         for arg in config.args:

@@ -16,7 +16,7 @@ Run this on the local development machine:
 ssh -p 7156 \
   -L 10.13.0.133:17082:127.0.0.1:7082 \
   root@10.40.1.215 '
-cd /bh/zbh_self/projects/piper-openpi-real-robot/LAW
+cd /bh/zbh_self/projects/piper-openpi-real-robot/models/LAW
 exec /bh/zbh_self/envs/fastwam/bin/python \
   scripts/piper_robomind_puppet_replay_server.py \
   --host 127.0.0.1 \
@@ -51,7 +51,7 @@ Expected: one Piper node per arm, camera topics available, and the Puppet joint 
 Run this on the same robot shell after Terminal 1 is listening:
 
 ```bash
-cd /home/agilex/piper-openpi-real-robot/LAW
+cd /home/agilex/piper-openpi-real-robot/models/LAW
 source /home/agilex/cobot_magic/Piper_ros_private-ros-noetic/devel/setup.bash
 python3 scripts/websocket_policy_client.py \
   --uri ws://10.13.0.133:17082 \

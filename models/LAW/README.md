@@ -1,6 +1,6 @@
 # LAW · Piper 真机部署
 
-原 `LAW_real` 分支的代码已合入 `main`，统一放在 `LAW/` 下。使用本目录的脚本、配置和依赖时，从仓库根目录执行 `cd LAW`。原有的 [主分支模型](../models/) 保持原来的目录和启动方式。
+LAW 位于 [`models/`](../) 下，与 [OpenPI pi0.5](../openpi_pi05/)、[WAM / UVA-DiT](../uva_dit/) 和 [FastWAM](../fastwam/) 并列。原 `LAW_real` 分支已合入 `main`。从仓库根目录执行 `cd models/LAW`，再按下表选择同一行的启动脚本和配置。
 
 ## 按模型和任务查找入口
 
@@ -17,15 +17,15 @@
 
 ## 部署前检查
 
-保留 `scripts/`、`configs/`、`models/` 和 `vendor/` 的相对位置。五个 `scripts/run_*_client.sh` 从脚本位置查找本目录下的客户端并把录像写入 `LAW/recordings/`。模型权重、归一化文件、ROS 工作区和 Python 环境由部署机器提供。先核对启动脚本和配置中的路径、设备、端口与隧道映射。
+保留 `scripts/`、`configs/`、`models/` 和 `vendor/` 的相对位置。五个 `scripts/run_*_client.sh` 从脚本位置查找本目录下的客户端并把录像写入 `models/LAW/recordings/`。模型权重、归一化文件、ROS 工作区和 Python 环境由部署机器提供。先核对启动脚本和配置中的路径、设备、端口与隧道映射。
 
-**表中机器人端脚本可能直接使能机械臂并下发动作。** 按 [ROS 初始化说明](docs/agilex_robot_ros_startup.md) 核对现场条件，先用不执行动作的方式验证通信。主分支 `models/` 与本目录中的同名模型有不同的任务配置和执行步数，服务端和客户端须配套使用。
+**表中机器人端脚本可能直接使能机械臂并下发动作。** 按 [ROS 初始化说明](docs/agilex_robot_ros_startup.md) 核对现场条件，先用不执行动作的方式验证通信。LAW 与同级的 `openpi_pi05/`、`fastwam/` 使用不同的任务配置和执行步数，服务端和客户端须配套使用。
 
 [原分支部署记录](README.legacy.md) 保留旧环境的实验和录像说明。当前参数以表中的启动脚本和 YAML 为准。
 
 ## 离线测试
 
-不同目录有同名 Python 模块，分别在独立进程运行。仓库根目录的默认 pytest 发现会跳过 LAW，避免与其他模型混用模块。在 `LAW/` 下执行以下命令。
+不同目录有同名 Python 模块，分别在独立进程运行。仓库根目录的默认 pytest 发现会跳过 LAW，避免与其他模型混用模块。在 `models/LAW/` 下执行以下命令。
 
 ```bash
 python -m pytest -q tests

@@ -1,6 +1,6 @@
 # CogWAM deployment for Piper
 
-Run the commands below from `LAW/`. Use the [jigsaw configuration](../configs/piper_cogwam_jigsaw.yaml) with the [CogWAM server](../scripts/cogwam_piper_policy_server.py) and the [Piper client](../scripts/websocket_policy_client.py).
+Run the commands below from `models/LAW/`. Use the [jigsaw configuration](../configs/piper_cogwam_jigsaw.yaml) with the [CogWAM server](../scripts/cogwam_piper_policy_server.py) and the [Piper client](../scripts/websocket_policy_client.py).
 
 ## Deployment
 
