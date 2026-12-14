@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+LAW_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
 if [[ $# -lt 1 || ! "$1" =~ ^[1-9][0-9]*$ ]]; then
   echo "Usage: run_fastwam_client.sh EXECUTION_HORIZON [smooth|interp]" >&2
   echo "Example: bash scripts/run_fastwam_client.sh 64 smooth" >&2
@@ -25,7 +27,7 @@ source /home/agilex/cobot_magic/camera_ws/devel/setup.bash
 source /home/agilex/cobot_magic/Piper_ros_private-ros-noetic/devel/setup.bash
 
 exec /home/agilex/miniconda3/envs/xrocs-env/bin/python \
-  /home/agilex/piper-openpi-real-robot-20260831/scripts/websocket_policy_client.py \
+  "${LAW_ROOT}/scripts/websocket_policy_client.py" \
   --uri ws://127.0.0.1:18003 \
   --instruction crimp \
   --source ros \
@@ -34,7 +36,7 @@ exec /home/agilex/miniconda3/envs/xrocs-env/bin/python \
   --execute-actions \
   --execution-horizon "${execution_horizon}" \
   "${motion_args[@]}" \
-  --start-pose-config /home/agilex/piper-openpi-real-robot-20260831/configs/piper_fastwam_puzzle_start_pose.json \
+  --start-pose-config "${LAW_ROOT}/configs/piper_fastwam_puzzle_start_pose.json" \
   --control-hz 20 \
   --compressed-images \
   --transport-image-profile fastwam \
@@ -43,7 +45,7 @@ exec /home/agilex/miniconda3/envs/xrocs-env/bin/python \
   --camera-topic left_wrist=/camera_l/color/image_raw/compressed \
   --camera-topic right_wrist=/camera_r/color/image_raw/compressed \
   --record-videos \
-  --record-dir /home/agilex/piper-openpi-real-robot-20260831/recordings \
+  --record-dir "${LAW_ROOT}/recordings" \
   --record-session-name "fastwam-step150000-test-$(date +%Y%m%d_%H%M%S)" \
   --record-upload-host root@10.40.1.215 \
   --record-upload-port 7156 \

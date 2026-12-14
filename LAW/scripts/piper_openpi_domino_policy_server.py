@@ -166,7 +166,9 @@ async def serve(server: ConfiguredOpenPIServer) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="YAML-configured Pi05 Piper policy server")
-    parser.add_argument("--config", default="configs/piper_openpi_domino.yaml")
+    parser.add_argument(
+        "--config", default=str(Path(__file__).resolve().parents[1] / "configs" / "piper_openpi_domino.yaml")
+    )
     parser.add_argument("--host")
     parser.add_argument("--port", type=int)
     args = parser.parse_args()

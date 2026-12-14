@@ -12,6 +12,7 @@ env/
 
 *.log
 logs/
+recordings/
 received_images/
 outputs/
 artifacts/

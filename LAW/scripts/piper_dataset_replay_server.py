@@ -31,9 +31,8 @@ DEFAULT_DATASET_ROOT = Path(
     "agilex_cobotmagic2_puzzle_20260801_v21_puppet_joint"
 )
 DEFAULT_EPISODE_INDEX = 159
-DEFAULT_START_POSE_CONFIG = Path(
-    "/bh/zbh_self/projects/piper-openpi-real-robot/configs/"
-    "piper_fastwam_puzzle_start_pose.json"
+DEFAULT_START_POSE_CONFIG = (
+    Path(__file__).resolve().parents[1] / "configs" / "piper_fastwam_puzzle_start_pose.json"
 )
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 7082

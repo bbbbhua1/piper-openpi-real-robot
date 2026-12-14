@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/.."
+
+LAW_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$LAW_ROOT"
 execution_horizon="${1:-32}"
 motion_mode="${2:-smooth}"
 if [[ $# -gt 2 || ! "$execution_horizon" =~ ^[1-9][0-9]*$ || "$execution_horizon" -gt 32 || $((execution_horizon % 4)) -ne 0 || ("$motion_mode" != "smooth" && "$motion_mode" != "interp") ]]; then
@@ -18,7 +20,7 @@ source /home/agilex/cobot_magic/camera_ws/devel/setup.bash
 source /home/agilex/cobot_magic/Piper_ros_private-ros-noetic/devel/setup.bash
 
 exec /home/agilex/miniconda3/envs/xrocs-env/bin/python \
-  /home/agilex/piper-openpi-real-robot-20260831/scripts/websocket_policy_client.py \
+  "${LAW_ROOT}/scripts/websocket_policy_client.py" \
   --uri ws://127.0.0.1:7085 \
   --instruction "Assemble the puzzle pieces on the table to complete the puzzle" \
   --source ros --executor ros --enable-on-start true --execute-actions --reset-before-start \
@@ -27,7 +29,7 @@ exec /home/agilex/miniconda3/envs/xrocs-env/bin/python \
   --camera-topic head=/camera_f/color/image_raw/compressed \
   --camera-topic left_wrist=/camera_l/color/image_raw/compressed \
   --camera-topic right_wrist=/camera_r/color/image_raw/compressed \
-  --record-videos --record-dir /home/agilex/piper-openpi-real-robot-20260831/recordings \
+  --record-videos --record-dir "${LAW_ROOT}/recordings" \
   --record-session-name "cogwam-jigsaw-$(date +%Y%m%d_%H%M%S)" \
   --record-upload-host root@10.40.1.215 --record-upload-port 7156 \
   --record-upload-dir /bh/zbh_ckp/runs/cogwam/piper_jigsaw_real_robot

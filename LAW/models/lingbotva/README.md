@@ -3,6 +3,8 @@
 This directory contains an independent LingBot-VA server and Piper robot
 client. It does not change the existing OpenPI or FastWAM deployment paths.
 
+Run the commands below from `LAW/` in the main checkout.
+
 ## Server
 
 The default checkpoint is:

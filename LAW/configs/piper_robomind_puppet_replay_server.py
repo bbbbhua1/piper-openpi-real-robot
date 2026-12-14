@@ -32,9 +32,8 @@ DEFAULT_DATASET_ROOT = Path(
     "success/lerobot_RoboMIND"
 )
 DEFAULT_EPISODE_INDEX = 382
-DEFAULT_START_POSE_CONFIG = Path(
-    "/bh/zbh_self/projects/piper-openpi-real-robot/configs/"
-    "piper_robomind_puppet_episode_382_start_pose.json"
+DEFAULT_START_POSE_CONFIG = (
+    Path(__file__).resolve().parents[1] / "configs" / "piper_robomind_puppet_episode_382_start_pose.json"
 )
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 7082

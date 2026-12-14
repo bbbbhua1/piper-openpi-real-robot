@@ -818,7 +818,9 @@ class CogWAMServer:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="CogWAM Piper policy server (Q1/Q2)")
-    parser.add_argument("--config", default="configs/piper_cogwam_jigsaw.yaml")
+    parser.add_argument(
+        "--config", default=str(Path(__file__).resolve().parents[1] / "configs" / "piper_cogwam_jigsaw.yaml")
+    )
     parser.add_argument("--preflight-only", "--preflight", dest="preflight_only", action="store_true")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
